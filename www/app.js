@@ -5,7 +5,7 @@
 // - Untuk tes di browser Laragon: "http://localhost/media/api/index.php"
 // - Untuk APK publik: ganti dengan URL hosting/domain Anda (disarankan HTTPS)
 // ============================================================================
-const APP_KODE = "buah";
+const APP_KODE = "bjawa";
 const BASE_API_URL = "https://pgsd.emzidni.my.id/api/index.php";
 const MYSQL_API_URL = BASE_API_URL ? `${BASE_API_URL}?app=${encodeURIComponent(APP_KODE)}` : "";
 const SUBMIT_QUIZ_URL = BASE_API_URL ? BASE_API_URL.replace(/index\.php$/i, "submit_kuis.php") : "";
