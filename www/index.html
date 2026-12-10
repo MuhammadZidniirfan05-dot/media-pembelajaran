@@ -9,6 +9,17 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- SPLASH SCREEN ANIMASI LOGO SAAT APLIKASI DIBUKA -->
+    <div id="splash-screen" class="splash-screen" aria-label="Memuat aplikasi">
+      <div class="splash-content">
+        <div class="splash-logo-ring">
+          <img src="assets/logo-upgris.png" alt="Logo Universitas PGRI Semarang" class="splash-logo" />
+        </div>
+        <h2 class="splash-title">Media Pembelajaran</h2>
+        <p class="splash-subtitle">Universitas PGRI Semarang</p>
+      </div>
+    </div>
+
     <!-- 1. HALAMAN PERTAMA (BERANDA: PROFIL, CAPAIAN, TUJUAN + MULAI) -->
     <section id="home-view" class="view active" aria-label="Halaman Utama">
       <header class="hero">
@@ -22,7 +33,9 @@
           </button>
         </div>
         <div class="hero-greeting">
-          <span class="hero-mascot" aria-hidden="true">🎒</span>
+          <div class="hero-logo-box">
+            <img src="assets/logo-upgris.png" alt="Logo" class="hero-logo" />
+          </div>
           <div>
             <h1>Ayo Belajar Seru!</h1>
             <p>Media Pembelajaran Interaktif Sekolah Dasar</p>
@@ -77,7 +90,8 @@
         <button class="back-btn" type="button" data-go="home-view">
           <span>&#8592;</span> Kembali
         </button>
-        <h2 id="detail-title">Detail</h2>
+        <h2 id="detail-title" class="top-bar-title">Detail</h2>
+        <img src="assets/logo-upgris.png" alt="Logo" class="header-logo" />
       </header>
 
       <main class="scroll-content">
@@ -91,7 +105,8 @@
         <button class="back-btn" type="button" data-go="home-view">
           <span>&#8592;</span> Beranda
         </button>
-        <h2>Pilih Aktivitas</h2>
+        <h2 class="top-bar-title">Pilih Aktivitas</h2>
+        <img src="assets/logo-upgris.png" alt="Logo" class="header-logo" />
       </header>
 
       <main class="big-choice-container">
@@ -123,7 +138,8 @@
         <button class="back-btn" type="button" data-go="start-menu-view">
           <span>&#8592;</span> Kembali
         </button>
-        <h2>Pilih Kategori Materi</h2>
+        <h2 class="top-bar-title">Pilih Kategori Materi</h2>
+        <img src="assets/logo-upgris.png" alt="Logo" class="header-logo" />
       </header>
 
       <main class="big-choice-container">
@@ -138,7 +154,8 @@
         <button class="back-btn" type="button" data-go="materi-cat-view">
           <span>&#8592;</span> Kategori
         </button>
-        <h2 id="slide-cat-title">Materi</h2>
+        <h2 id="slide-cat-title" class="top-bar-title">Materi</h2>
+        <img src="assets/logo-upgris.png" alt="Logo" class="header-logo" />
       </header>
 
       <div class="slide-progress-wrap">
@@ -184,7 +201,8 @@
         <button class="back-btn" type="button" data-go="start-menu-view">
           <span>&#8592;</span> Kembali
         </button>
-        <h2>Persiapan Game Kuis</h2>
+        <h2 class="top-bar-title">Persiapan Game Kuis</h2>
+        <img src="assets/logo-upgris.png" alt="Logo" class="header-logo" />
       </header>
 
       <main class="big-choice-container">
@@ -220,6 +238,7 @@
         <div class="hud-hearts" id="quiz-hearts" aria-label="Nyawa">❤️❤️❤️</div>
         <div class="hud-score" id="quiz-score">⭐ 0</div>
         <button id="sound-toggle-btn" class="hud-sound" type="button" aria-label="Suara efek">🔊</button>
+        <img src="assets/logo-upgris.png" alt="Logo" class="header-logo" />
       </header>
 
       <div class="quiz-progress-wrap">
@@ -258,6 +277,9 @@
       <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
       <main class="result-main">
         <div class="result-card">
+          <div class="result-logo-wrap">
+            <img src="assets/logo-upgris.png" alt="Logo" class="result-logo" />
+          </div>
           <div id="result-trophy" class="result-trophy">🏆</div>
           <div id="result-stars" class="result-stars">⭐⭐⭐</div>
           <div id="result-player-name" class="result-player-name">Hebat, Siswa!</div>

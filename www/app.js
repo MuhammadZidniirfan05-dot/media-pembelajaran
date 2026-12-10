@@ -650,5 +650,16 @@ function launchConfetti() {
 document.getElementById("replay-quiz-btn").addEventListener("click", startQuizGame);
 document.getElementById("result-home-btn").addEventListener("click", () => showView("start-menu-view"));
 
+// ============================================================================
+// SPLASH SCREEN ANIMASI LOGO SAAT APLIKASI DIBUKA
+// ============================================================================
+const splashScreen = document.getElementById("splash-screen");
+if (splashScreen) {
+  setTimeout(() => {
+    splashScreen.classList.add("fade-out");
+    setTimeout(() => splashScreen.remove(), 500);
+  }, 1800);
+}
+
 // Inisialisasi awal
 loadDataFromMySQL();
