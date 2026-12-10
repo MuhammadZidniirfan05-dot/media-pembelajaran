@@ -3,17 +3,22 @@ require_once __DIR__ . '/../api/config.php';
 require_once __DIR__ . '/auth.php';
 requireAdminLogin();
 
-// Export CSV untuk dibuka di Excel
+$appKode = currentAppKode();
+
+// Export CSV untuk dibuka di Excel (harus sebelum output HTML)
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
-    $rows = $pdo->query('SELECT nama_siswa, skor, benar, total_soal, sisa_nyawa, created_at FROM hasil_kuis ORDER BY created_at DESC')->fetchAll();
+    $stmt = $pdo->prepare('SELECT nama_siswa, skor, benar, total_soal, sisa_nyawa, created_at FROM hasil_kuis WHERE app_kode = ? ORDER BY created_at DESC');
+    $stmt->execute([$appKode]);
+    $rows = $stmt->fetchAll();
 
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="rekap-nilai-siswa.csv"');
+    header('Content-Disposition: attachment; filename="rekap-nilai-' . $appKode . '.csv"');
 
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['Nama Siswa', 'Skor', 'Benar', 'Total Soal', 'Sisa Nyawa', 'Waktu Selesai']);
+    fputcsv($out, ['Aplikasi', 'Nama Siswa', 'Skor', 'Benar', 'Total Soal', 'Sisa Nyawa', 'Waktu Selesai']);
     foreach ($rows as $r) {
         fputcsv($out, [
+            $appKode,
             $r['nama_siswa'],
             $r['skor'],
             $r['benar'],
@@ -26,25 +31,29 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     exit;
 }
 
+renderAdminHeader('Rekap Nilai Siswa', 'nilai', $pdo);
+$appKode = currentAppKode();
+
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     if ($action === 'delete_one') {
         $id = (int) ($_POST['id'] ?? 0);
         if ($id > 0) {
-            $stmt = $pdo->prepare('DELETE FROM hasil_kuis WHERE id = ?');
-            $stmt->execute([$id]);
+            $stmt = $pdo->prepare('DELETE FROM hasil_kuis WHERE id = ? AND app_kode = ?');
+            $stmt->execute([$id, $appKode]);
             $message = 'Data nilai berhasil dihapus.';
         }
     } elseif ($action === 'clear_all') {
-        $pdo->exec('TRUNCATE TABLE hasil_kuis');
-        $message = 'Seluruh rekap nilai berhasil dikosongkan.';
+        $stmt = $pdo->prepare('DELETE FROM hasil_kuis WHERE app_kode = ?');
+        $stmt->execute([$appKode]);
+        $message = "Seluruh rekap nilai untuk aplikasi '$appKode' berhasil dikosongkan.";
     }
 }
 
-$hasilList = $pdo->query('SELECT * FROM hasil_kuis ORDER BY created_at DESC')->fetchAll();
-
-renderAdminHeader('Rekap Nilai Siswa', 'nilai');
+$stmtHasil = $pdo->prepare('SELECT * FROM hasil_kuis WHERE app_kode = ? ORDER BY created_at DESC');
+$stmtHasil->execute([$appKode]);
+$hasilList = $stmtHasil->fetchAll();
 ?>
 
 <?php if ($message !== ''): ?>
@@ -57,7 +66,7 @@ renderAdminHeader('Rekap Nilai Siswa', 'nilai');
     <div class="actions-row">
       <a href="nilai.php?export=csv" class="btn btn-primary btn-sm">Download CSV (Excel)</a>
       <?php if (count($hasilList) > 0): ?>
-        <form method="post" onsubmit="return confirm('Hapus seluruh rekap nilai siswa?')">
+        <form method="post" onsubmit="return confirm('Hapus seluruh rekap nilai siswa untuk aplikasi ini?')">
           <input type="hidden" name="action" value="clear_all">
           <button type="submit" class="btn btn-danger btn-sm">Kosongkan Semua</button>
         </form>

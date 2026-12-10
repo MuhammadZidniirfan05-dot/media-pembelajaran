@@ -11,10 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/config.php';
 
-/**
- * Ubah path upload relatif (misal "uploads/audio/file.mp3") menjadi URL penuh
- * agar langsung bisa diakses oleh aplikasi APK.
- */
+$appKode = strtolower(trim((string) ($_GET['app'] ?? 'buah')));
+$appKode = preg_replace('/[^a-z0-9_-]/', '', $appKode) ?: 'buah';
+
 function resolveMediaUrl(?string $path): ?string
 {
     $path = trim((string) $path);
@@ -35,7 +34,8 @@ function resolveMediaUrl(?string $path): ?string
 
 try {
     // 1. Profil, Capaian, Tujuan
-    $stmtKonten = $pdo->query('SELECT kunci, judul, isi, poin FROM konten_pembelajaran ORDER BY id ASC');
+    $stmtKonten = $pdo->prepare('SELECT kunci, judul, isi, poin FROM konten_pembelajaran WHERE app_kode = ? ORDER BY id ASC');
+    $stmtKonten->execute([$appKode]);
     $konten = [];
     foreach ($stmtKonten->fetchAll() as $row) {
         $kunci = strtolower(trim($row['kunci']));
@@ -51,14 +51,15 @@ try {
         ];
     }
 
-    // 2. Kategori Materi + Slide-slidenya (termasuk gambar & audio rekaman klien)
-    $stmtKat = $pdo->query('SELECT id, kode, nama, deskripsi, ikon FROM kategori_materi ORDER BY urutan ASC, id ASC');
+    // 2. Kategori Materi + Slide-slidenya
+    $stmtKat = $pdo->prepare('SELECT id, kode, nama, deskripsi, ikon FROM kategori_materi WHERE app_kode = ? ORDER BY urutan ASC, id ASC');
+    $stmtKat->execute([$appKode]);
     $kategoriList = $stmtKat->fetchAll();
 
-    $stmtSlide = $pdo->prepare('SELECT id, urutan, judul, isi, gambar_url, audio_url FROM slide_materi WHERE kategori_id = ? ORDER BY urutan ASC, id ASC');
+    $stmtSlide = $pdo->prepare('SELECT id, urutan, judul, isi, gambar_url, audio_url FROM slide_materi WHERE app_kode = ? AND kategori_id = ? ORDER BY urutan ASC, id ASC');
     $kategori = [];
     foreach ($kategoriList as $kat) {
-        $stmtSlide->execute([$kat['id']]);
+        $stmtSlide->execute([$appKode, $kat['id']]);
         $slides = array_map(static function ($slide) {
             return [
                 'id' => (int) $slide['id'],
@@ -81,7 +82,8 @@ try {
     }
 
     // 3. Soal Kuis Pilihan Ganda
-    $stmtKuis = $pdo->query('SELECT id, pertanyaan, gambar_url, pilihan_a, pilihan_b, pilihan_c, pilihan_d, kunci_jawaban, pembahasan FROM soal_kuis ORDER BY urutan ASC, id ASC');
+    $stmtKuis = $pdo->prepare('SELECT id, pertanyaan, gambar_url, pilihan_a, pilihan_b, pilihan_c, pilihan_d, kunci_jawaban, pembahasan FROM soal_kuis WHERE app_kode = ? ORDER BY urutan ASC, id ASC');
+    $stmtKuis->execute([$appKode]);
     $kuis = [];
     foreach ($stmtKuis->fetchAll() as $q) {
         $kuis[] = [
@@ -101,6 +103,7 @@ try {
 
     echo json_encode([
         'status' => 'ok',
+        'app' => $appKode,
         'data' => [
             'profil' => $konten['profil'] ?? null,
             'capaian' => $konten['capaian'] ?? null,

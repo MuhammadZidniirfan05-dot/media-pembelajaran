@@ -3,6 +3,9 @@ require_once __DIR__ . '/../api/config.php';
 require_once __DIR__ . '/auth.php';
 requireAdminLogin();
 
+renderAdminHeader('Materi & Slide (Gambar + Suara Klien)', 'materi', $pdo);
+$appKode = currentAppKode();
+
 $message = '';
 $error = '';
 
@@ -15,13 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $deskripsi = trim($_POST['deskripsi'] ?? '');
         $ikon = trim($_POST['ikon'] ?? '📘');
         if ($id > 0 && $nama !== '') {
-            $stmt = $pdo->prepare('UPDATE kategori_materi SET nama = ?, deskripsi = ?, ikon = ? WHERE id = ?');
-            $stmt->execute([$nama, $deskripsi, $ikon, $id]);
+            $stmt = $pdo->prepare('UPDATE kategori_materi SET nama = ?, deskripsi = ?, ikon = ? WHERE id = ? AND app_kode = ?');
+            $stmt->execute([$nama, $deskripsi, $ikon, $id, $appKode]);
             $message = 'Kategori berhasil diperbarui.';
         }
     } elseif ($action === 'save_slide') {
         $slideId = (int) ($_POST['slide_id'] ?? 0);
-        $kategoriId = (int) ($_POST['kategori_id'] ?? 1);
+        $kategoriId = (int) ($_POST['kategori_id'] ?? 0);
         $urutan = (int) ($_POST['urutan'] ?? 1);
         $judul = trim($_POST['judul'] ?? '');
         $isi = trim($_POST['isi'] ?? '');
@@ -46,34 +49,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $audioUrl = $uploadedAudio;
         }
 
-        if ($error === '' && $judul !== '') {
+        if ($error === '' && $judul !== '' && $kategoriId > 0) {
             if ($slideId > 0) {
-                $stmt = $pdo->prepare('UPDATE slide_materi SET kategori_id = ?, urutan = ?, judul = ?, isi = ?, gambar_url = ?, audio_url = ? WHERE id = ?');
-                $stmt->execute([$kategoriId, $urutan, $judul, $isi, $gambarUrl ?: null, $audioUrl ?: null, $slideId]);
+                $stmt = $pdo->prepare(
+                    'UPDATE slide_materi SET kategori_id = ?, urutan = ?, judul = ?, isi = ?, gambar_url = ?, audio_url = ?
+                     WHERE id = ? AND app_kode = ?'
+                );
+                $stmt->execute([$kategoriId, $urutan, $judul, $isi, $gambarUrl ?: null, $audioUrl ?: null, $slideId, $appKode]);
                 $message = 'Slide materi berhasil diperbarui.';
             } else {
-                $stmt = $pdo->prepare('INSERT INTO slide_materi (kategori_id, urutan, judul, isi, gambar_url, audio_url) VALUES (?, ?, ?, ?, ?, ?)');
-                $stmt->execute([$kategoriId, $urutan, $judul, $isi, $gambarUrl ?: null, $audioUrl ?: null]);
+                $stmt = $pdo->prepare(
+                    'INSERT INTO slide_materi (app_kode, kategori_id, urutan, judul, isi, gambar_url, audio_url)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)'
+                );
+                $stmt->execute([$appKode, $kategoriId, $urutan, $judul, $isi, $gambarUrl ?: null, $audioUrl ?: null]);
                 $message = 'Slide materi baru berhasil ditambahkan.';
             }
         }
     } elseif ($action === 'delete_slide') {
         $slideId = (int) ($_POST['slide_id'] ?? 0);
         if ($slideId > 0) {
-            $stmt = $pdo->prepare('DELETE FROM slide_materi WHERE id = ?');
-            $stmt->execute([$slideId]);
+            $stmt = $pdo->prepare('DELETE FROM slide_materi WHERE id = ? AND app_kode = ?');
+            $stmt->execute([$slideId, $appKode]);
             $message = 'Slide berhasil dihapus.';
         }
     }
 }
 
-$kategoriList = $pdo->query('SELECT * FROM kategori_materi ORDER BY urutan ASC, id ASC')->fetchAll();
-$slides = $pdo->query(
+$stmtKat = $pdo->prepare('SELECT * FROM kategori_materi WHERE app_kode = ? ORDER BY urutan ASC, id ASC');
+$stmtKat->execute([$appKode]);
+$kategoriList = $stmtKat->fetchAll();
+
+$stmtSlides = $pdo->prepare(
     'SELECT s.*, k.nama AS kategori_nama
      FROM slide_materi s
      JOIN kategori_materi k ON k.id = s.kategori_id
+     WHERE s.app_kode = ?
      ORDER BY s.kategori_id ASC, s.urutan ASC, s.id ASC'
-)->fetchAll();
+);
+$stmtSlides->execute([$appKode]);
+$slides = $stmtSlides->fetchAll();
 
 $editSlide = null;
 if (!empty($_GET['edit_slide'])) {
@@ -85,8 +100,6 @@ if (!empty($_GET['edit_slide'])) {
         }
     }
 }
-
-renderAdminHeader('Materi & Slide (Gambar + Suara Klien)', 'materi');
 ?>
 
 <?php if ($message !== ''): ?>

@@ -3,6 +3,9 @@ require_once __DIR__ . '/../api/config.php';
 require_once __DIR__ . '/auth.php';
 requireAdminLogin();
 
+renderAdminHeader('Bank Soal Kuis', 'kuis', $pdo);
+$appKode = currentAppKode();
+
 $message = '';
 $error = '';
 
@@ -34,30 +37,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare(
                     'UPDATE soal_kuis
                      SET pertanyaan = ?, gambar_url = ?, pilihan_a = ?, pilihan_b = ?, pilihan_c = ?, pilihan_d = ?, kunci_jawaban = ?, pembahasan = ?, urutan = ?
-                     WHERE id = ?'
+                     WHERE id = ? AND app_kode = ?'
                 );
-                $stmt->execute([$pertanyaan, $gambarUrl ?: null, $a, $b, $c, $d, $kunci, $pembahasan, $urutan, $id]);
+                $stmt->execute([$pertanyaan, $gambarUrl ?: null, $a, $b, $c, $d, $kunci, $pembahasan, $urutan, $id, $appKode]);
                 $message = 'Soal kuis berhasil diperbarui.';
             } else {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO soal_kuis (pertanyaan, gambar_url, pilihan_a, pilihan_b, pilihan_c, pilihan_d, kunci_jawaban, pembahasan, urutan)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO soal_kuis (app_kode, pertanyaan, gambar_url, pilihan_a, pilihan_b, pilihan_c, pilihan_d, kunci_jawaban, pembahasan, urutan)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
-                $stmt->execute([$pertanyaan, $gambarUrl ?: null, $a, $b, $c, $d, $kunci, $pembahasan, $urutan]);
+                $stmt->execute([$appKode, $pertanyaan, $gambarUrl ?: null, $a, $b, $c, $d, $kunci, $pembahasan, $urutan]);
                 $message = 'Soal kuis baru berhasil ditambahkan.';
             }
         }
     } elseif ($action === 'delete_kuis') {
         $id = (int) ($_POST['id'] ?? 0);
         if ($id > 0) {
-            $stmt = $pdo->prepare('DELETE FROM soal_kuis WHERE id = ?');
-            $stmt->execute([$id]);
+            $stmt = $pdo->prepare('DELETE FROM soal_kuis WHERE id = ? AND app_kode = ?');
+            $stmt->execute([$id, $appKode]);
             $message = 'Soal kuis berhasil dihapus.';
         }
     }
 }
 
-$soalList = $pdo->query('SELECT * FROM soal_kuis ORDER BY urutan ASC, id ASC')->fetchAll();
+$stmtSoal = $pdo->prepare('SELECT * FROM soal_kuis WHERE app_kode = ? ORDER BY urutan ASC, id ASC');
+$stmtSoal->execute([$appKode]);
+$soalList = $stmtSoal->fetchAll();
+
 $editSoal = null;
 if (!empty($_GET['edit'])) {
     $editId = (int) $_GET['edit'];
@@ -68,8 +74,6 @@ if (!empty($_GET['edit'])) {
         }
     }
 }
-
-renderAdminHeader('Bank Soal Kuis', 'kuis');
 ?>
 
 <?php if ($message !== ''): ?>

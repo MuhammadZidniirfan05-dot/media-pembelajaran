@@ -23,6 +23,9 @@ if (!is_array($payload)) {
     $payload = $_POST;
 }
 
+$appKode = strtolower(trim((string) ($payload['app_kode'] ?? $_GET['app'] ?? 'buah')));
+$appKode = preg_replace('/[^a-z0-9_-]/', '', $appKode) ?: 'buah';
+
 $nama = trim((string) ($payload['nama_siswa'] ?? ''));
 $skor = (int) ($payload['skor'] ?? 0);
 $benar = (int) ($payload['benar'] ?? 0);
@@ -39,12 +42,13 @@ $nama = mb_substr($nama, 0, 80);
 
 try {
     $stmt = $pdo->prepare(
-        'INSERT INTO hasil_kuis (nama_siswa, skor, benar, total_soal, sisa_nyawa) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO hasil_kuis (app_kode, nama_siswa, skor, benar, total_soal, sisa_nyawa) VALUES (?, ?, ?, ?, ?, ?)'
     );
-    $stmt->execute([$nama, $skor, $benar, $totalSoal, $sisaNyawa]);
+    $stmt->execute([$appKode, $nama, $skor, $benar, $totalSoal, $sisaNyawa]);
 
     echo json_encode([
         'status' => 'ok',
+        'app' => $appKode,
         'id' => (int) $pdo->lastInsertId(),
     ], JSON_UNESCAPED_UNICODE);
 } catch (PDOException $e) {

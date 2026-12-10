@@ -1,10 +1,14 @@
 // ============================================================================
-// KONFIGURASI API MYSQL
+// KONFIGURASI APLIKASI & API MYSQL
+// - APP_KODE: menentukan aplikasi ini mengambil data yang mana dari MySQL
+//   (contoh: "buah", "hewan", dll. sesuai kode di Website Admin)
 // - Untuk tes di browser Laragon: "http://localhost/media/api/index.php"
 // - Untuk APK publik: ganti dengan URL hosting/domain Anda (disarankan HTTPS)
 // ============================================================================
-const MYSQL_API_URL = "http://localhost/media/api/index.php";
-const SUBMIT_QUIZ_URL = MYSQL_API_URL ? MYSQL_API_URL.replace(/index\.php$/i, "submit_kuis.php") : "";
+const APP_KODE = "buah";
+const BASE_API_URL = "http://localhost/media/api/index.php";
+const MYSQL_API_URL = BASE_API_URL ? `${BASE_API_URL}?app=${encodeURIComponent(APP_KODE)}` : "";
+const SUBMIT_QUIZ_URL = BASE_API_URL ? BASE_API_URL.replace(/index\.php$/i, "submit_kuis.php") : "";
 
 let appData = structuredClone(APP_DATA);
 
@@ -129,7 +133,7 @@ async function loadDataFromMySQL() {
           ? result.data.kuis
           : APP_DATA.kuis
       };
-      localStorage.setItem("media_sd_mysql_cache", JSON.stringify(appData));
+      localStorage.setItem(`media_sd_mysql_cache_${APP_KODE}`, JSON.stringify(appData));
       dataSourceBadge.textContent = "Terhubung MySQL";
       dataSourceBadge.classList.add("connected");
     } else {
@@ -137,7 +141,7 @@ async function loadDataFromMySQL() {
     }
   } catch (error) {
     console.warn("Gagal mengambil data MySQL, memakai cache/data lokal:", error);
-    const cached = localStorage.getItem("media_sd_mysql_cache");
+    const cached = localStorage.getItem(`media_sd_mysql_cache_${APP_KODE}`);
     if (cached) {
       appData = JSON.parse(cached);
       dataSourceBadge.textContent = "Offline (Cache)";
@@ -616,6 +620,7 @@ async function submitQuizScore(total) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        app_kode: APP_KODE,
         nama_siswa: studentName,
         skor: quizScore,
         benar: quizCorrectCount,

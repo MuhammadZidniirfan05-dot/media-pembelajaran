@@ -3,6 +3,9 @@ require_once __DIR__ . '/../api/config.php';
 require_once __DIR__ . '/auth.php';
 requireAdminLogin();
 
+renderAdminHeader('Profil, Capaian & Tujuan', 'konten', $pdo);
+$appKode = currentAppKode();
+
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kunci = trim($_POST['kunci'] ?? '');
@@ -12,18 +15,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($kunci !== '' && $judul !== '') {
         $stmt = $pdo->prepare(
-            'INSERT INTO konten_pembelajaran (kunci, judul, isi, poin)
-             VALUES (?, ?, ?, ?)
+            'INSERT INTO konten_pembelajaran (app_kode, kunci, judul, isi, poin)
+             VALUES (?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE judul = VALUES(judul), isi = VALUES(isi), poin = VALUES(poin)'
         );
-        $stmt->execute([$kunci, $judul, $isi, $poin]);
-        $message = "Konten '" . strtoupper($kunci) . "' berhasil disimpan.";
+        $stmt->execute([$appKode, $kunci, $judul, $isi, $poin]);
+        $message = "Konten '" . strtoupper($kunci) . "' berhasil disimpan untuk aplikasi '$appKode'.";
     }
 }
 
-$rows = $pdo->query('SELECT * FROM konten_pembelajaran ORDER BY id ASC')->fetchAll();
-
-renderAdminHeader('Profil, Capaian & Tujuan', 'konten');
+$stmt = $pdo->prepare('SELECT * FROM konten_pembelajaran WHERE app_kode = ? ORDER BY id ASC');
+$stmt->execute([$appKode]);
+$rows = $stmt->fetchAll();
 ?>
 
 <?php if ($message !== ''): ?>

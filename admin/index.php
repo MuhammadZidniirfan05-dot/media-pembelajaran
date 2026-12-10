@@ -3,13 +3,28 @@ require_once __DIR__ . '/../api/config.php';
 require_once __DIR__ . '/auth.php';
 requireAdminLogin();
 
-$countKonten = (int) $pdo->query('SELECT COUNT(*) FROM konten_pembelajaran')->fetchColumn();
-$countKat = (int) $pdo->query('SELECT COUNT(*) FROM kategori_materi')->fetchColumn();
-$countSlide = (int) $pdo->query('SELECT COUNT(*) FROM slide_materi')->fetchColumn();
-$countKuis = (int) $pdo->query('SELECT COUNT(*) FROM soal_kuis')->fetchColumn();
-$countNilai = (int) $pdo->query('SELECT COUNT(*) FROM hasil_kuis')->fetchColumn();
+renderAdminHeader('Dashboard', 'index', $pdo);
+$appKode = currentAppKode();
 
-renderAdminHeader('Dashboard', 'index');
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM konten_pembelajaran WHERE app_kode = ?');
+$stmt->execute([$appKode]);
+$countKonten = (int) $stmt->fetchColumn();
+
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM kategori_materi WHERE app_kode = ?');
+$stmt->execute([$appKode]);
+$countKat = (int) $stmt->fetchColumn();
+
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM slide_materi WHERE app_kode = ?');
+$stmt->execute([$appKode]);
+$countSlide = (int) $stmt->fetchColumn();
+
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM soal_kuis WHERE app_kode = ?');
+$stmt->execute([$appKode]);
+$countKuis = (int) $stmt->fetchColumn();
+
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM hasil_kuis WHERE app_kode = ?');
+$stmt->execute([$appKode]);
+$countNilai = (int) $stmt->fetchColumn();
 ?>
 <div class="stats-grid">
   <div class="stat-card">
@@ -35,9 +50,11 @@ renderAdminHeader('Dashboard', 'index');
 </div>
 
 <div class="card">
-  <h2>Panduan Singkat Pengisian Konten</h2>
+  <h2>Koneksi APK untuk Aplikasi: <code><?= e($appKode) ?></code></h2>
   <p style="margin-bottom: 10px; color: #475569;">
-    Semua perubahan yang Anda simpan di website ini langsung tersimpan ke database <strong>MySQL</strong> dan otomatis terbaca oleh aplikasi APK melalui <code>api/index.php</code>.
+    Di file <code>www/app.js</code> milik APK ini, atur:
+    <br><code>const APP_KODE = "<?= e($appKode) ?>";</code>
+    <br>Endpoint API yang dipanggil APK: <code>api/index.php?app=<?= e($appKode) ?></code>
   </p>
   <div class="actions-row" style="margin-top: 14px;">
     <a href="konten.php" class="btn btn-primary">Edit Profil / Capaian / Tujuan</a>
