@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS slide_materi (
   judul VARCHAR(150) NOT NULL,
   isi TEXT NOT NULL,
   gambar_url VARCHAR(500) NULL,
+  audio_url VARCHAR(500) NULL,
   FOREIGN KEY (kategori_id) REFERENCES kategori_materi(id) ON DELETE CASCADE
 );
 
@@ -39,6 +40,7 @@ CREATE TABLE IF NOT EXISTS slide_materi (
 CREATE TABLE IF NOT EXISTS soal_kuis (
   id INT AUTO_INCREMENT PRIMARY KEY,
   pertanyaan TEXT NOT NULL,
+  gambar_url VARCHAR(500) NULL,
   pilihan_a VARCHAR(255) NOT NULL,
   pilihan_b VARCHAR(255) NOT NULL,
   pilihan_c VARCHAR(255) NOT NULL,
@@ -46,6 +48,17 @@ CREATE TABLE IF NOT EXISTS soal_kuis (
   kunci_jawaban ENUM('A','B','C','D') NOT NULL,
   pembahasan VARCHAR(255) NULL,
   urutan INT NOT NULL DEFAULT 1
+);
+
+-- 5. Tabel Rekap Hasil / Nilai Kuis Siswa
+CREATE TABLE IF NOT EXISTS hasil_kuis (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama_siswa VARCHAR(80) NOT NULL,
+  skor INT NOT NULL DEFAULT 0,
+  benar INT NOT NULL DEFAULT 0,
+  total_soal INT NOT NULL DEFAULT 10,
+  sisa_nyawa INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- ============================================================================

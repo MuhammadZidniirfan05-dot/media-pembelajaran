@@ -4,12 +4,14 @@
 // - Untuk APK publik: ganti dengan URL hosting/domain Anda (disarankan HTTPS)
 // ============================================================================
 const MYSQL_API_URL = "http://localhost/media/api/index.php";
+const SUBMIT_QUIZ_URL = MYSQL_API_URL ? MYSQL_API_URL.replace(/index\.php$/i, "submit_kuis.php") : "";
 
 let appData = structuredClone(APP_DATA);
 
 // State Navigasi & Slide
 let activeKategori = null;
 let currentSlideIndex = 0;
+let slideAudioPlayer = null;
 
 // State Game Kuis
 let studentName = localStorage.getItem("media_sd_student_name") || "";
@@ -40,6 +42,9 @@ const slideImageWrap = document.getElementById("slide-image-wrap");
 const slideImage = document.getElementById("slide-image");
 const slideBadgeNum = document.getElementById("slide-badge-num");
 const slideTitle = document.getElementById("slide-title");
+const slideAudioBtn = document.getElementById("slide-audio-btn");
+const slideAudioIcon = document.getElementById("slide-audio-icon");
+const slideAudioLabel = document.getElementById("slide-audio-label");
 const slideBody = document.getElementById("slide-body");
 const slideDots = document.getElementById("slide-dots");
 const prevSlideBtn = document.getElementById("prev-slide-btn");
@@ -55,6 +60,8 @@ const quizPlayerTag = document.getElementById("quiz-player-tag");
 const quizCounterEl = document.getElementById("quiz-counter");
 const quizStreakEl = document.getElementById("quiz-streak");
 const quizProgressBar = document.getElementById("quiz-progress-bar");
+const quizImageWrap = document.getElementById("quiz-image-wrap");
+const quizImage = document.getElementById("quiz-image");
 const quizQuestionEl = document.getElementById("quiz-question");
 const quizOptionsEl = document.getElementById("quiz-options");
 const quizFeedbackEl = document.getElementById("quiz-feedback");
@@ -71,11 +78,15 @@ const resultTitle = document.getElementById("result-title");
 const resultSubtitle = document.getElementById("result-subtitle");
 const resultScoreVal = document.getElementById("result-score-val");
 const resultCorrectVal = document.getElementById("result-correct-val");
+const resultSyncStatus = document.getElementById("result-sync-status");
 
 // ============================================================================
 // NAVIGASI ANTAR HALAMAN
 // ============================================================================
 function showView(viewId) {
+  if (viewId !== "slide-view") {
+    stopSlideAudio();
+  }
   views.forEach((v) => v.classList.remove("active"));
   const target = document.getElementById(viewId);
   if (target) {
@@ -227,11 +238,24 @@ function startSlides(kategori) {
   showView("slide-view");
 }
 
+function stopSlideAudio() {
+  if (slideAudioPlayer) {
+    slideAudioPlayer.pause();
+    slideAudioPlayer.currentTime = 0;
+    slideAudioPlayer = null;
+  }
+  slideAudioBtn.classList.remove("playing");
+  slideAudioIcon.textContent = "🔊";
+  slideAudioLabel.textContent = "Bacakan Materi";
+}
+
 function renderSlide() {
   if (!activeKategori || !Array.isArray(activeKategori.slides)) return;
   const slides = activeKategori.slides;
   const total = slides.length;
   if (total === 0) return;
+
+  stopSlideAudio();
 
   const slide = slides[currentSlideIndex];
   const nomor = currentSlideIndex + 1;
@@ -248,6 +272,14 @@ function renderSlide() {
   } else {
     slideImage.src = "";
     slideImageWrap.classList.add("hidden");
+  }
+
+  if (slide.audio_url) {
+    slideAudioBtn.dataset.audioUrl = slide.audio_url;
+    slideAudioBtn.classList.remove("hidden");
+  } else {
+    slideAudioBtn.dataset.audioUrl = "";
+    slideAudioBtn.classList.add("hidden");
   }
 
   // Restart animasi ringan tiap ganti slide
@@ -270,6 +302,29 @@ function renderSlide() {
     nextSlideBtn.textContent = "Lanjut →";
   }
 }
+
+slideAudioBtn.addEventListener("click", () => {
+  const url = slideAudioBtn.dataset.audioUrl;
+  if (!url) return;
+
+  if (slideAudioPlayer && !slideAudioPlayer.paused) {
+    stopSlideAudio();
+    return;
+  }
+
+  stopSlideAudio();
+  slideAudioPlayer = new Audio(url);
+  slideAudioBtn.classList.add("playing");
+  slideAudioIcon.textContent = "⏸️";
+  slideAudioLabel.textContent = "Hentikan Suara";
+
+  slideAudioPlayer.addEventListener("ended", stopSlideAudio);
+  slideAudioPlayer.addEventListener("error", () => {
+    stopSlideAudio();
+    alert("Suara gagal diputar. Pastikan koneksi internet aktif.");
+  });
+  slideAudioPlayer.play().catch(stopSlideAudio);
+});
 
 prevSlideBtn.addEventListener("click", () => {
   if (currentSlideIndex > 0) {
@@ -424,6 +479,14 @@ function renderQuizQuestion() {
   quizProgressBar.style.width = `${Math.round((nomor / total) * 100)}%`;
   quizQuestionEl.textContent = q.pertanyaan;
 
+  if (q.gambar_url) {
+    quizImage.src = q.gambar_url;
+    quizImageWrap.classList.remove("hidden");
+  } else {
+    quizImage.src = "";
+    quizImageWrap.classList.add("hidden");
+  }
+
   quizFeedbackEl.classList.add("hidden");
   quizFeedbackEl.classList.remove("is-correct", "is-wrong");
   quizOptionsEl.innerHTML = "";
@@ -538,6 +601,37 @@ function showQuizResult() {
   }
 
   showView("quiz-result-view");
+  submitQuizScore(total);
+}
+
+async function submitQuizScore(total) {
+  if (!SUBMIT_QUIZ_URL) {
+    resultSyncStatus.textContent = "Mode offline (nilai tampil di layar).";
+    return;
+  }
+
+  resultSyncStatus.textContent = "Menyimpan nilai ke server...";
+  try {
+    const res = await fetch(SUBMIT_QUIZ_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nama_siswa: studentName,
+        skor: quizScore,
+        benar: quizCorrectCount,
+        total_soal: total,
+        sisa_nyawa: Math.max(0, quizHearts)
+      })
+    });
+    const json = await res.json();
+    if (res.ok && json.status === "ok") {
+      resultSyncStatus.textContent = "✅ Nilai berhasil tersimpan ke rekap guru!";
+    } else {
+      throw new Error(json.message || "Gagal simpan");
+    }
+  } catch (err) {
+    resultSyncStatus.textContent = "📱 Mode offline (nilai tidak terkirim ke server).";
+  }
 }
 
 function launchConfetti() {

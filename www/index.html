@@ -158,6 +158,10 @@
           </div>
           <div class="slide-badge-num" id="slide-badge-num">Bagian 1</div>
           <h3 id="slide-title">Judul Slide</h3>
+          <button id="slide-audio-btn" class="audio-play-btn hidden" type="button">
+            <span id="slide-audio-icon" aria-hidden="true">🔊</span>
+            <span id="slide-audio-label">Bacakan Materi</span>
+          </button>
           <p id="slide-body">Isi materi...</p>
         </article>
       </main>
@@ -231,6 +235,9 @@
 
       <main class="quiz-main">
         <div class="question-card">
+          <div id="quiz-image-wrap" class="quiz-image-wrap hidden">
+            <img id="quiz-image" src="" alt="Gambar soal" />
+          </div>
           <p id="quiz-question">Pertanyaan kuis...</p>
         </div>
 
@@ -267,6 +274,8 @@
               <strong id="result-correct-val">0 / 0</strong>
             </div>
           </div>
+
+          <p id="result-sync-status" class="result-sync-status"></p>
 
           <div class="result-actions">
             <button id="replay-quiz-btn" class="nav-pill-btn btn-primary full-width" type="button">
