@@ -1,5 +1,8 @@
 {
   "appId": "com.belajar.media",
   "appName": "Media Pembelajaran",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "cleartext": true
+  }
 }
