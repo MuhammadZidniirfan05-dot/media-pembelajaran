@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Media Pembelajaran</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HALAMAN UTAMA (HOME) -->
+    <section id="home-view" class="view active" aria-label="Halaman Utama">
+      <header class="hero">
+        <div class="hero-top">
+          <span class="badge">Offline App</span>
+        </div>
+        <h1 id="app-title">Media Pembelajaran</h1>
+        <p id="app-subtitle">Pilih menu di bawah untuk mulai belajar</p>
+      </header>
+
+      <main class="menu-container">
+        <button class="menu-btn btn-profil" type="button" data-page="profil">
+          <div class="menu-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+          <div class="menu-text">
+            <span class="menu-title">Profil</span>
+            <span class="menu-desc">Informasi pengembang &amp; mata pelajaran</span>
+          </div>
+          <span class="menu-arrow" aria-hidden="true">&#8250;</span>
+        </button>
+
+        <button class="menu-btn btn-capaian" type="button" data-page="capaian">
+          <div class="menu-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+          </div>
+          <div class="menu-text">
+            <span class="menu-title">Capaian</span>
+            <span class="menu-desc">Capaian pembelajaran yang diharapkan</span>
+          </div>
+          <span class="menu-arrow" aria-hidden="true">&#8250;</span>
+        </button>
+
+        <button class="menu-btn btn-tujuan" type="button" data-page="tujuan">
+          <div class="menu-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="6" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
+          </div>
+          <div class="menu-text">
+            <span class="menu-title">Tujuan</span>
+            <span class="menu-desc">Tujuan pembelajaran tiap pertemuan</span>
+          </div>
+          <span class="menu-arrow" aria-hidden="true">&#8250;</span>
+        </button>
+      </main>
+
+      <footer class="app-footer">
+        <p>Media Pembelajaran Offline</p>
+      </footer>
+    </section>
+
+    <!-- HALAMAN DETAIL (PROFIL / CAPAIAN / TUJUAN) -->
+    <section id="detail-view" class="view" aria-label="Halaman Detail">
+      <header class="detail-header">
+        <button id="back-btn" class="back-btn" type="button" aria-label="Kembali ke beranda">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          <span>Kembali</span>
+        </button>
+        <h2 id="detail-title">Judul</h2>
+      </header>
+
+      <main class="detail-content">
+        <div id="detail-card" class="content-card">
+          <!-- Konten diisi oleh app.js -->
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

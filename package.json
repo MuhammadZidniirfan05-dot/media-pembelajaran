@@ -1,0 +1,18 @@
+{
+  "name": "media",
+  "version": "1.0.0",
+  "description": "Demo ini menampilkan halaman pertama dengan 3 tombol utama: **Profil**, **Capaian**, dan **Tujuan**, serta siap dihubungkan ke **Google Sheets** dan diekspor menjadi **APK**.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  }
+}
