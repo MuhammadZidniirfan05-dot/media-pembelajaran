@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>Media Pembelajaran</title>
+  <meta name="theme-color" content="#3b82f6" />
+  <title>Media Pembelajaran SD</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- HALAMAN UTAMA (HOME) -->
+    <!-- 1. HALAMAN PERTAMA (BERANDA: PROFIL, CAPAIAN, TUJUAN + MULAI) -->
     <section id="home-view" class="view active" aria-label="Halaman Utama">
       <header class="hero">
         <div class="hero-top">
-          <span id="data-source-badge" class="badge">Data Lokal</span>
+          <span id="data-source-badge" class="badge">Offline (Lokal)</span>
           <button id="refresh-btn" class="icon-btn" type="button" title="Muat ulang data dari MySQL" aria-label="Muat ulang data">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-2.64-6.36" />
@@ -21,75 +21,261 @@
             </svg>
           </button>
         </div>
-        <h1 id="app-title">Media Pembelajaran</h1>
-        <p id="app-subtitle">Pilih menu di bawah untuk mulai belajar</p>
+        <div class="hero-greeting">
+          <span class="hero-mascot" aria-hidden="true">🎒</span>
+          <div>
+            <h1>Ayo Belajar Seru!</h1>
+            <p>Media Pembelajaran Interaktif Sekolah Dasar</p>
+          </div>
+        </div>
       </header>
 
-      <main class="menu-container">
-        <button class="menu-btn btn-profil" type="button" data-page="profil">
-          <div class="menu-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-          <div class="menu-text">
-            <span class="menu-title">Profil</span>
-            <span class="menu-desc">Informasi pengembang &amp; mata pelajaran</span>
-          </div>
-          <span class="menu-arrow" aria-hidden="true">&#8250;</span>
-        </button>
+      <main class="home-main">
+        <div class="info-grid">
+          <button class="menu-btn btn-profil" type="button" data-page="profil">
+            <div class="menu-icon" aria-hidden="true">👤</div>
+            <div class="menu-text">
+              <span class="menu-title">Profil</span>
+              <span class="menu-desc">Tentang aplikasi &amp; pengembang</span>
+            </div>
+            <span class="menu-arrow" aria-hidden="true">&#8250;</span>
+          </button>
 
-        <button class="menu-btn btn-capaian" type="button" data-page="capaian">
-          <div class="menu-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-          </div>
-          <div class="menu-text">
-            <span class="menu-title">Capaian</span>
-            <span class="menu-desc">Capaian pembelajaran yang diharapkan</span>
-          </div>
-          <span class="menu-arrow" aria-hidden="true">&#8250;</span>
-        </button>
+          <button class="menu-btn btn-capaian" type="button" data-page="capaian">
+            <div class="menu-icon" aria-hidden="true">⭐</div>
+            <div class="menu-text">
+              <span class="menu-title">Capaian</span>
+              <span class="menu-desc">Kemampuan yang akan dicapai</span>
+            </div>
+            <span class="menu-arrow" aria-hidden="true">&#8250;</span>
+          </button>
 
-        <button class="menu-btn btn-tujuan" type="button" data-page="tujuan">
-          <div class="menu-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <circle cx="12" cy="12" r="6" />
-              <circle cx="12" cy="12" r="2" />
-            </svg>
-          </div>
-          <div class="menu-text">
-            <span class="menu-title">Tujuan</span>
-            <span class="menu-desc">Tujuan pembelajaran tiap pertemuan</span>
-          </div>
-          <span class="menu-arrow" aria-hidden="true">&#8250;</span>
+          <button class="menu-btn btn-tujuan" type="button" data-page="tujuan">
+            <div class="menu-icon" aria-hidden="true">🎯</div>
+            <div class="menu-text">
+              <span class="menu-title">Tujuan</span>
+              <span class="menu-desc">Tujuan belajar hari ini</span>
+            </div>
+            <span class="menu-arrow" aria-hidden="true">&#8250;</span>
+          </button>
+        </div>
+
+        <button id="start-btn" class="start-cta" type="button">
+          <span class="start-cta-icon" aria-hidden="true">🚀</span>
+          <span class="start-cta-text">
+            <strong>MULAI BELAJAR</strong>
+            <small>Buka Materi &amp; Game Kuis</small>
+          </span>
+          <span class="start-cta-arrow" aria-hidden="true">&#10140;</span>
         </button>
       </main>
+    </section>
 
-      <footer class="app-footer">
-        <p>Media Pembelajaran Offline</p>
+    <!-- 2. HALAMAN DETAIL (PROFIL / CAPAIAN / TUJUAN) -->
+    <section id="detail-view" class="view" aria-label="Halaman Detail">
+      <header class="top-bar">
+        <button class="back-btn" type="button" data-go="home-view">
+          <span>&#8592;</span> Kembali
+        </button>
+        <h2 id="detail-title">Detail</h2>
+      </header>
+
+      <main class="scroll-content">
+        <div id="detail-card" class="content-card"></div>
+      </main>
+    </section>
+
+    <!-- 3. MENU SETELAH KLIK MULAI (MATERI & KUIS) -->
+    <section id="start-menu-view" class="view" aria-label="Menu Belajar">
+      <header class="top-bar">
+        <button class="back-btn" type="button" data-go="home-view">
+          <span>&#8592;</span> Beranda
+        </button>
+        <h2>Pilih Aktivitas</h2>
+      </header>
+
+      <main class="big-choice-container">
+        <p class="section-prompt">Mau belajar atau bermain kuis dulu nih?</p>
+
+        <button id="open-materi-btn" class="big-card-btn card-materi" type="button">
+          <div class="big-card-emoji" aria-hidden="true">📚</div>
+          <div class="big-card-body">
+            <h3>Materi Belajar</h3>
+            <p>Baca materi seru berslide-slide dengan 2 kategori pilihan</p>
+          </div>
+          <span class="big-card-pill">Buka Materi</span>
+        </button>
+
+        <button id="open-kuis-btn" class="big-card-btn card-kuis" type="button">
+          <div class="big-card-emoji" aria-hidden="true">🎮</div>
+          <div class="big-card-body">
+            <h3>Game Kuis</h3>
+            <p>Jawab pertanyaan pilihan ganda dan kumpulkan bintang!</p>
+          </div>
+          <span class="big-card-pill">Mainkan!</span>
+        </button>
+      </main>
+    </section>
+
+    <!-- 4. MENU PILIH KATEGORI MATERI (2 KATEGORI) -->
+    <section id="materi-cat-view" class="view" aria-label="Kategori Materi">
+      <header class="top-bar">
+        <button class="back-btn" type="button" data-go="start-menu-view">
+          <span>&#8592;</span> Kembali
+        </button>
+        <h2>Pilih Kategori Materi</h2>
+      </header>
+
+      <main class="big-choice-container">
+        <p class="section-prompt">Pilih salah satu kategori materi di bawah ini:</p>
+        <div id="kategori-list" class="kategori-list"></div>
+      </main>
+    </section>
+
+    <!-- 5. HALAMAN SLIDE MATERI (NYAMAN + SWIPE) -->
+    <section id="slide-view" class="view" aria-label="Slide Materi">
+      <header class="top-bar">
+        <button class="back-btn" type="button" data-go="materi-cat-view">
+          <span>&#8592;</span> Kategori
+        </button>
+        <h2 id="slide-cat-title">Materi</h2>
+      </header>
+
+      <div class="slide-progress-wrap">
+        <div class="slide-progress-info">
+          <span id="slide-counter">Slide 1 dari 4</span>
+          <span class="swipe-hint">Geser layar &#8596;</span>
+        </div>
+        <div class="progress-track">
+          <div id="slide-progress-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <main id="slide-stage" class="slide-stage">
+        <article id="slide-card" class="slide-card">
+          <div id="slide-image-wrap" class="slide-image-wrap hidden">
+            <img id="slide-image" src="" alt="Gambar materi" />
+          </div>
+          <div class="slide-badge-num" id="slide-badge-num">Bagian 1</div>
+          <h3 id="slide-title">Judul Slide</h3>
+          <p id="slide-body">Isi materi...</p>
+        </article>
+      </main>
+
+      <div id="slide-dots" class="slide-dots" aria-hidden="true"></div>
+
+      <footer class="slide-controls">
+        <button id="prev-slide-btn" class="nav-pill-btn btn-secondary" type="button">
+          &#8592; Sebelumnya
+        </button>
+        <button id="next-slide-btn" class="nav-pill-btn btn-primary" type="button">
+          Lanjut &#8594;
+        </button>
       </footer>
     </section>
 
-    <!-- HALAMAN DETAIL (PROFIL / CAPAIAN / TUJUAN) -->
-    <section id="detail-view" class="view" aria-label="Halaman Detail">
-      <header class="detail-header">
-        <button id="back-btn" class="back-btn" type="button" aria-label="Kembali ke beranda">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
-          <span>Kembali</span>
+    <!-- 6. HALAMAN INPUT NAMA SISWA SEBELUM KUIS -->
+    <section id="quiz-intro-view" class="view" aria-label="Persiapan Kuis">
+      <header class="top-bar">
+        <button class="back-btn" type="button" data-go="start-menu-view">
+          <span>&#8592;</span> Kembali
         </button>
-        <h2 id="detail-title">Judul</h2>
+        <h2>Persiapan Game Kuis</h2>
       </header>
 
-      <main class="detail-content">
-        <div id="detail-card" class="content-card">
-          <!-- Konten diisi oleh app.js -->
+      <main class="big-choice-container">
+        <div class="intro-card">
+          <div class="intro-emoji" aria-hidden="true">🎮</div>
+          <h3>Siap Bermain Kuis?</h3>
+          <p>Ada <strong>10 soal seru</strong> dan kamu punya <strong>3 nyawa ❤️❤️❤️</strong>. Tulis namamu dulu ya!</p>
+
+          <form id="quiz-start-form" class="intro-form">
+            <label for="student-name-input" class="input-label">Nama Lengkap / Panggilan</label>
+            <input
+              id="student-name-input"
+              class="name-input"
+              type="text"
+              placeholder="Contoh: Budi"
+              maxlength="30"
+              required
+            />
+            <button type="submit" class="nav-pill-btn btn-primary full-width">
+              Mulai Main! 🚀
+            </button>
+          </form>
+        </div>
+      </main>
+    </section>
+
+    <!-- 7. HALAMAN GAME KUIS PILIHAN GANDA -->
+    <section id="quiz-view" class="view" aria-label="Game Kuis">
+      <header class="quiz-hud">
+        <button id="quit-quiz-btn" class="hud-back" type="button" aria-label="Keluar dari kuis">
+          &#10005;
+        </button>
+        <div class="hud-hearts" id="quiz-hearts" aria-label="Nyawa">❤️❤️❤️</div>
+        <div class="hud-score" id="quiz-score">⭐ 0</div>
+        <button id="sound-toggle-btn" class="hud-sound" type="button" aria-label="Suara efek">🔊</button>
+      </header>
+
+      <div class="quiz-progress-wrap">
+        <div class="quiz-meta-row">
+          <span id="quiz-player-tag" class="player-tag">👦 Siswa</span>
+          <span id="quiz-counter">Soal 1 / 10</span>
+          <span id="quiz-streak" class="streak-badge hidden">🔥 Kombo x2!</span>
+        </div>
+        <div class="progress-track">
+          <div id="quiz-progress-bar" class="progress-fill quiz-fill"></div>
+        </div>
+      </div>
+
+      <main class="quiz-main">
+        <div class="question-card">
+          <p id="quiz-question">Pertanyaan kuis...</p>
+        </div>
+
+        <div id="quiz-options" class="quiz-options"></div>
+
+        <div id="quiz-feedback" class="quiz-feedback hidden">
+          <div id="quiz-feedback-title" class="feedback-title">Hebat!</div>
+          <p id="quiz-feedback-desc" class="feedback-desc"></p>
+          <button id="quiz-next-btn" class="nav-pill-btn btn-primary full-width" type="button">
+            Soal Berikutnya &#8594;
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- 7. LAYAR HASIL GAME KUIS -->
+    <section id="quiz-result-view" class="view" aria-label="Hasil Kuis">
+      <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+      <main class="result-main">
+        <div class="result-card">
+          <div id="result-trophy" class="result-trophy">🏆</div>
+          <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+          <div id="result-player-name" class="result-player-name">Hebat, Siswa!</div>
+          <h2 id="result-title">Luar Biasa!</h2>
+          <p id="result-subtitle">Kamu menyelesaikan permainan kuis!</p>
+
+          <div class="result-stats">
+            <div class="stat-box">
+              <span class="stat-label">Skor Akhir</span>
+              <strong id="result-score-val">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Benar</span>
+              <strong id="result-correct-val">0 / 0</strong>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button id="replay-quiz-btn" class="nav-pill-btn btn-primary full-width" type="button">
+              🔄 Main Lagi
+            </button>
+            <button id="result-home-btn" class="nav-pill-btn btn-secondary full-width" type="button">
+              🏠 Kembali ke Menu
+            </button>
+          </div>
         </div>
       </main>
     </section>
